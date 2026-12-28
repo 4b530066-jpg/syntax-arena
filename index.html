@@ -26,6 +26,11 @@ main{max-width:1160px;margin:0 auto;padding:28px 24px 50px}.hero{position:relati
 .scanner-dialog::backdrop{background:#101b2d99}.scanner-dialog h2{margin:0}.scanner-dialog video{width:100%;max-height:310px;border-radius:12px;background:var(--navy)}.scan-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.scan-file{cursor:pointer}.scan-message{font-size:14px;color:var(--muted)}
 .rank-row{justify-content:flex-start!important}.rank-row b{flex:1;overflow-wrap:anywhere}.rank-num{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#e9eff7;font-weight:800}.rank-row:first-child .rank-num{background:#e1f5c6;color:#315e20}.ranking{margin-bottom:14px}
 </style>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#0f172a">
 </head>
 <body>
   <div id="app"></div>
@@ -652,10 +657,10 @@ var qrcode = function() {
       for (var i = 0; i < s.length; i += 1) {
         var c = s.charAt(i);
         switch(c) {
-        case '<': escaped += '<'; break;
-        case '>': escaped += '>'; break;
-        case '&': escaped += '&'; break;
-        case '"': escaped += '"'; break;
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
         default : escaped += c; break;
         }
       }
@@ -12519,11 +12524,11 @@ const state = {
   joinAs:params.get('watch')==='1'?'watch':'play', spectating:false, inviteAs:'play', showInvite:false, recordCount:10
 };
 if (state.roomInput) state.mode = 'online';
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich = s => String(s).split(String.fromCharCode(96)).map((part,i) => i % 2 ? '<code>'+esc(part)+'</code>' : esc(part)).join('');
 const button = (action, label, cls='secondary', extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const status = () => '<span class="status '+(state.online?'online':'offline')+'"><i class="dot"></i>'+(state.online?'MQTT 已連線':'MQTT 未連線')+'</span>';
-const header = () => '<header class="top"><div class="top-inner"><button class="brand" data-action="home"><span class="logo"></></span><span><strong>Syntax Arena</strong><small>程式語法對戰</small></span></button><nav class="nav">'+
+const header = () => '<header class="top"><div class="top-inner"><button class="brand" data-action="home"><span class="logo">&lt;/&gt;</span><span><strong>Syntax Arena</strong><small>程式語法對戰</small></span></button><nav class="nav">'+
   button('home','遊戲首頁',['home','lobby','quiz','results'].includes(state.page)?'active':'')+button('learn','教學模式',state.page==='learn'?'active':'')+button('records','成績紀錄',state.page==='records'?'active':'')+'</nav></div></header>';
 function render() {
   root.innerHTML = header()+'<main>'+(state.error?'<div role="alert" class="notice error">'+esc(state.error)+'</div>':'')+
@@ -12537,12 +12542,12 @@ function segments(key, values, suffix) {
 }
 function home() {
   const modes = [
-    ['solo','>_','單人模式','自行練習，查看每題解析'],
+    ['solo','&gt;_','單人模式','自行練習，查看每題解析'],
     ['online','⇄','線上對戰','建立房間，邀請朋友加入'],
     ['learn','{ }','教學模式','探索四種程式語言']
   ];
   return '<section class="hero"><div class="hero-copy"><span class="eyebrow"><i class="dot"></i> CODE QUIZ ARENA</span><h1>程式語法挑戰</h1><p>辨識 C 語言與其他語言的語法陷阱。<br>單人練習，或與朋友即時對戰。</p></div>'+
-    '<div class="code-window" aria-hidden="true"><div class="window-bar"><i></i><i></i><i></i><span>challenge.c</span></div><pre><span class="blue">#include</span> <stdio.h>\n\n<span class="blue">int</span> main(<span class="blue">void</span>) {\n    <span class="orange">printf</span>(<span class="lime">"Hello, world!"</span>);\n    <span class="blue">return</span> 0;\n}</pre></div></section>'+
+    '<div class="code-window" aria-hidden="true"><div class="window-bar"><i></i><i></i><i></i><span>challenge.c</span></div><pre><span class="blue">#include</span> &lt;stdio.h&gt;\n\n<span class="blue">int</span> main(<span class="blue">void</span>) {\n    <span class="orange">printf</span>(<span class="lime">"Hello, world!"</span>);\n    <span class="blue">return</span> 0;\n}</pre></div></section>'+
     '<div class="section-title"><div><h2>選擇模式</h2><p>選擇你的學習方式</p></div><span class="step">01 / MODE</span></div>'+
     '<div class="mode-grid">'+modes.map(([id,icon,title,desc]) => '<button class="mode '+(state.mode===id?'selected':'')+'" data-action="mode" data-value="'+id+'" aria-pressed="'+(state.mode===id)+'"><span class="mode-icon">'+icon+'</span><span><b>'+title+'</b><small>'+desc+'</small></span><i class="radio"></i></button>').join('')+'</div>'+
     (state.mode==='learn'?'<div class="panel"><h2>語法教學</h2><p class="hint">選擇 C、C++、Python 或 Java，閱讀語法範例。</p>'+button('learn','進入教學','primary')+'</div>':
@@ -13020,6 +13025,35 @@ function openScanner() {
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
   dialog.showModal();
 }
+</script>
+
+<script>
+(function() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (document.getElementById('pwa-install-btn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'pwa-install-btn';
+    btn.textContent = '⬇ 安裝成桌面 App';
+    btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;padding:10px 16px;border-radius:999px;border:1px solid rgba(56,189,248,0.5);background:#0f172a;color:#e0f2fe;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);font-family:system-ui,-apple-system,sans-serif;';
+    btn.addEventListener('click', function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function() {
+        deferredPrompt = null;
+        btn.remove();
+      });
+    });
+    document.body.appendChild(btn);
+  });
+})();
 </script>
 </body>
 </html>

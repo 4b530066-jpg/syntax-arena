@@ -1,0 +1,25 @@
+{
+  "name": "Syntax Arena｜程式語法對戰",
+  "short_name": "Syntax Arena",
+  "description": "程式語法與關鍵字對戰遊戲，支援單人練習與多人連線對戰",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
