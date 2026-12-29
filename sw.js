@@ -1,4 +1,4 @@
-const CACHE_NAME = 'syntax-arena-v2';
+const CACHE_NAME = 'syntax-arena-v3';
 const ASSETS = [
   './',
   './index.html',

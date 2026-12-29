@@ -13034,6 +13034,104 @@ function openScanner() {
 </style>
 
 <script>
+// Keyword study cards: word, meaning, example, breakdown, extension,
+// extension explanation, true statement and false statement.
+const KEYWORDS = {
+  C: [
+    ['for','重複執行程式碼','for (int i = 0; i < 3; i++) {\n    printf("%d\\n", i);\n}',
+      'int i = 0 建立計數器，i < 3 是繼續條件，i++ 在每輪結束後加一。輸出 0、1、2。',
+      'for (int i = 0; i < 6; i += 2) {\n    printf("%d\\n", i);\n}',
+      '將 i++ 改為 i += 2，每輪增加 2，輸出 0、2、4。','此範例的 i++ 在每輪執行後增加 1。','i < 3 會讓 i 等於 3 時仍執行本體。'],
+    ['if','依條件執行程式碼','if (score >= 60) {\n    printf("Pass");\n}',
+      '括號內是條件。條件為真時執行大括號內的程式碼。',
+      'if (score >= 60) {\n    printf("Pass");\n} else {\n    printf("Try again");\n}',
+      'else 處理條件為假的情況。','score 為 60 時會輸出 Pass。','score 為 59 時會輸出 Pass。'],
+    ['while','條件成立時重複執行','int n = 3;\nwhile (n > 0) {\n    n--;\n}',
+      '每次執行前檢查 n > 0。n-- 讓 n 逐次減一。',
+      'int n = 0;\ndo {\n    n++;\n} while (n < 3);',
+      'do ... while 先執行本體，再檢查條件，至少執行一次。','while 的條件一開始為假時，本體不執行。','while 一定會先執行一次本體。'],
+    ['int','宣告整數型別','int score = 10;',
+      'int 是整數型別，score 是變數名稱，10 是初始值。',
+      'int a = 7;\nint b = 2;\nint result = a / b;',
+      '兩個 int 相除進行整數除法，result 為 3。','此例 result 的值為 3。','此例 result 的值為 3.5。'],
+    ['return','結束函式並可回傳值','int add(int a, int b) {\n    return a + b;\n}',
+      'return 將 a + b 的結果交回呼叫端，並結束函式。',
+      'int absolute(int n) {\n    if (n < 0) return -n;\n    return n;\n}',
+      '可在條件成立時提早回傳。此例假設 n 的絕對值可用 int 表示。','return 執行後會離開目前函式。','return 執行後會繼續執行該函式後面的敘述。'],
+    ['break','離開迴圈或 switch','for (int i = 0; i < 5; i++) {\n    if (i == 2) break;\n    printf("%d", i);\n}',
+      'i 等於 2 時 break 結束迴圈，因此只輸出 0 和 1。',
+      'for (int i = 0; i < 4; i++) {\n    if (i == 1) continue;\n    printf("%d", i);\n}',
+      'continue 跳到下一輪，這個例子輸出 0、2、3。','break 會結束最內層迴圈。','break 只會略過目前這一輪。'],
+    ['void','表示沒有回傳值或沒有參數','void greet(void) {\n    printf("Hi");\n}',
+      '前面的 void 表示沒有回傳值，括號內的 void 表示沒有參數。',
+      'void finish(void) {\n    return;\n}',
+      '沒有回傳值的函式可用 return; 提早結束。','此函式不回傳整數值。','此函式可以用 return 5; 回傳整數。']
+  ],
+  'C++': [
+    ['for','重複執行程式碼','for (int i = 0; i < 3; ++i) {\n    std::cout << i;\n}',
+      '初始化 i，檢查 i < 3，每輪後 ++i。輸出 012。',
+      'for (int n : {10, 20, 30}) {\n    std::cout << n;\n}',
+      '範圍 for 可逐一走訪集合中的元素。','此計數迴圈的 i 依序為 0、1、2。','此計數迴圈會執行四次。'],
+    ['if','依條件分支','if (score >= 60) {\n    std::cout << "Pass";\n}',
+      '條件成立時執行區塊。','if (score >= 60) {\n    std::cout << "Pass";\n} else {\n    std::cout << "Retry";\n}',
+      'else 處理條件為假的情況。','score 為 60 時條件成立。','score 為 59 時條件成立。'],
+    ['while','依條件重複','int n = 3;\nwhile (n > 0) { --n; }',
+      '每輪開始前檢查條件。','int n = 0;\ndo { ++n; } while (n < 3);',
+      'do ... while 先執行一次本體。','while 可以完全不執行本體。','while 一定會執行本體。'],
+    ['auto','由初始值推導型別','auto count = 42;',
+      '此處 count 推導為 int。','auto rate = 0.5f;',
+      'f 後綴使初始值為 float，因此 rate 推導為 float。','count 的型別為 int。','count 的型別為 double。'],
+    ['class','定義類別','class Player {\npublic:\n    int score = 0;\n};',
+      'class 定義類別，public 讓 score 可由外部存取。','class Player {\n    int score = 0;\npublic:\n    int getScore() const { return score; }\n};',
+      'class 成員預設為 private，可透過公開方法讀取。','第一個範例的 score 是 public。','第一個範例的 score 是 private。'],
+    ['return','回傳函式結果','int add(int a, int b) { return a + b; }',
+      'return 將整數和交回呼叫端。','bool positive(int x) { return x > 0; }',
+      'bool 函式可回傳比較結果。','add 回傳 a 與 b 的和。','add 回傳 a 與 b 的乘積。']
+  ],
+  Python: [
+    ['for','逐一走訪可迭代物件','for i in range(3):\n    print(i)',
+      'range(3) 產生 0、1、2，縮排區塊對每個值執行一次。',
+      'for name in ["Ada", "Lin"]:\n    print(name)',
+      'for 也能逐一走訪串列中的項目。','range(3) 不包含 3。','range(3) 包含 3。'],
+    ['if','依條件執行區塊','if score >= 60:\n    print("Pass")',
+      '冒號後的縮排表示條件成立時執行的區塊。',
+      'if score >= 60:\n    print("Pass")\nelse:\n    print("Retry")',
+      'else 處理條件為假的情況。','score 為 60 時條件成立。','score 為 59 時條件成立。'],
+    ['while','條件成立時重複','n = 3\nwhile n > 0:\n    n -= 1',
+      '每輪前檢查條件，n -= 1 將 n 減一。','n = 0\nwhile n < 3:\n    n += 1',
+      '此迴圈結束後 n 為 3。','第一個範例結束後 n 為 0。','第一個範例結束後 n 為 3。'],
+    ['def','定義函式','def add(a, b):\n    return a + b',
+      'def 定義函式，括號內列出參數。','def greet(name="Ada"):\n    return "Hi " + name',
+      '參數可設定預設值。','add(2, 3) 回傳 5。','add(2, 3) 回傳 6。'],
+    ['return','結束函式並回傳結果','def double(x):\n    return x * 2',
+      'return 將運算結果交回呼叫端。','def greet():\n    print("Hi")\n    return',
+      '沒有指定回傳值的 return 回傳 None。','double(4) 回傳 8。','double(4) 回傳 6。'],
+    ['class','定義類別','class Player:\n    def __init__(self, score):\n        self.score = score',
+      '建立物件時 __init__ 設定實例的 score。','class Player:\n    def greet(self):\n        return "Hi"',
+      '實例方法以 self 接收目前物件。','self.score 是實例屬性。','self.score 是區域變數且不屬於物件。']
+  ],
+  Java: [
+    ['for','以計數或走訪方式重複','for (int i = 0; i < 3; i++) {\n    System.out.println(i);\n}',
+      '初始化、條件與更新以分號分隔，輸出 0、1、2。','for (int n : new int[]{10, 20, 30}) {\n    System.out.println(n);\n}',
+      '增強型 for 可逐一走訪陣列。','此計數迴圈執行三次。','此計數迴圈執行四次。'],
+    ['if','依條件分支','if (score >= 60) {\n    System.out.println("Pass");\n}',
+      '條件為 true 時執行區塊。','if (score >= 60) {\n    System.out.println("Pass");\n} else {\n    System.out.println("Retry");\n}',
+      'else 處理條件為 false 的情況。','score 為 60 時條件成立。','score 為 59 時條件成立。'],
+    ['while','依條件重複','int n = 3;\nwhile (n > 0) { n--; }',
+      '每輪前檢查條件，n-- 將 n 減一。','int n = 0;\ndo { n++; } while (n < 3);',
+      'do ... while 至少執行一次本體。','while 可以完全不執行本體。','while 一定會執行本體。'],
+    ['int','宣告整數型別','int score = 10;',
+      'int 是 32 位元有號整數型別。','int result = 7 / 2;',
+      '整數除法朝零截斷，result 為 3。','此例 result 為 3。','此例 result 為 3.5。'],
+    ['return','結束方法並回傳值','static int add(int a, int b) {\n    return a + b;\n}',
+      'return 將 int 結果交回呼叫端。','static int abs(int n) {\n    if (n < 0) return -n;\n    return n;\n}',
+      '方法可提早回傳。此例需留意最小 int 值取負會溢位。','add 回傳兩個參數的和。','add 回傳兩個參數的乘積。'],
+    ['class','定義類別','class Player {\n    int score = 0;\n}',
+      'class 定義類別，score 是欄位。','class Player {\n    private int score = 0;\n    int getScore() { return score; }\n}',
+      'private 限制欄位存取，方法可提供讀取方式。','score 在此類別中是欄位。','score 在此類別中是方法。']
+  ]
+};
+
 // Interactive learning mode. Each entry contains a lesson index, code,
 // statement, answer and explanation.
 const TRAINING = {
@@ -13087,7 +13185,7 @@ const TRAINING = {
     [4,'int[] nums = {10, 20, 30};','nums.length 的值為 2。',false,'length 是陣列長度，此處有三個元素。']
   ]
 };
-const training = {stage:'menu', language:'C', topic:'all', deck:[], index:0, answers:[], deadline:0};
+const training = {stage:'menu', language:'C', topic:'all', deck:[], index:0, answers:[], deadline:0, keyword:0, keywordPractice:false};
 const originalLearn = learn;
 function trainingShuffle(items) {
   const a=[...items];
@@ -13114,7 +13212,7 @@ function trainingQuiz() {
   const lesson=LESSONS[t.language][q[0]];
   return '<div class="quiz"><section class="panel"><div class="quiz-meta"><span>'+esc(t.language)+' · 第 '+(t.index+1)+' / '+t.deck.length+' 題</span><span class="pill">'+score+' 分</span></div>'+
     '<div class="progress"><i style="width:'+((t.index+(answered?1:0))/t.deck.length*100)+'%"></i></div>'+
-    '<span class="pill">'+esc(lesson[0])+'</span><pre class="training-code"><code>'+esc(q[1])+'</code></pre>'+
+    '<span class="pill">'+esc(q[5]||lesson[0])+'</span><pre class="training-code"><code>'+esc(q[1])+'</code></pre>'+
     '<h1 class="question">'+esc(q[2])+'</h1>'+
     (answered?
       '<div class="feedback" role="status"><b>'+(t.answers[t.index].correct?'答對了！ +100 分':'答錯了')+'</b>'+
@@ -13132,18 +13230,43 @@ function trainingResults() {
     t.deck.map((q,i)=>'<div class="review"><b>'+(i+1)+'. '+(t.answers[i].correct?'答對':'答錯')+'</b>'+
       '<pre class="training-code"><code>'+esc(q[1])+'</code></pre><div>'+esc(q[2])+'</div>'+
       '<small>正確答案：'+(q[3]?'是':'非')+' · '+esc(q[4])+'</small></div>').join('')+
-    '<div class="actions">'+trainingButton('setup','選擇主題')+trainingButton('start','再玩一次 →','','primary')+'</div></section></div>';
+    '<div class="actions">'+trainingButton(t.keywordPractice?'keywords':'setup',t.keywordPractice?'返回單字學習':'選擇主題')+
+    trainingButton(t.keywordPractice?'kw-practice':'start','再玩一次 →','','primary')+'</div></section></div>';
+}
+function keywordStudy() {
+  const t=training, words=KEYWORDS[t.language], w=words[t.keyword];
+  return '<div class="page-head"><div><h1>關鍵字學習</h1><p>從一個關鍵字認識語法，再學習延伸用法。</p></div></div>'+
+    '<section class="panel"><span class="field-label">程式語言</span><div class="seg">'+
+    Object.keys(KEYWORDS).map(l=>trainingButton('kw-language',esc(l),l,l===t.language?'primary':'secondary')).join('')+'</div>'+
+    '<span class="field-label" style="margin-top:18px">選擇關鍵字</span><div class="seg">'+
+    words.map((item,i)=>trainingButton('word',esc(item[0]),String(i),i===t.keyword?'primary':'secondary')).join('')+'</div></section>'+
+    '<article class="panel lesson"><span class="pill">'+esc(t.language)+' · '+(t.keyword+1)+' / '+words.length+'</span>'+
+    '<h2><code>'+esc(w[0])+'</code> · '+esc(w[1])+'</h2><h3>基本語法</h3>'+
+    '<pre class="training-code"><code>'+esc(w[2])+'</code></pre><p>'+esc(w[3])+'</p>'+
+    '<h3>延伸用法</h3><pre class="training-code"><code>'+esc(w[4])+'</code></pre><p>'+esc(w[5])+'</p>'+
+    '<div class="actions">'+trainingButton('word-next','下一個單字 →','','secondary')+
+    trainingButton('kw-practice','練習這個單字 →','','primary')+'</div></article>';
+}
+function beginKeywordPractice() {
+  const t=training, w=KEYWORDS[t.language][t.keyword];
+  t.deck=trainingShuffle([
+    [0,w[2],w[6],true,w[3],w[0]],
+    [0,w[2],w[7],false,w[3]+' 正確說法：'+w[6],w[0]]
+  ]);
+  t.index=0; t.answers=[]; t.deadline=0; t.keywordPractice=true; t.stage='quiz';
 }
 learn = function() {
   if(training.stage==='menu') return '<div class="quiz"><div class="page-head"><div><h1>教學模式</h1><p>選擇你想使用的學習方式。</p></div></div>'+
     '<section class="panel"><div class="mode-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+
     '<button class="mode" data-action="train-original"><span class="mode-icon">{ }</span><span><b>原版語法教學</b><small>依語言與主題閱讀語法範例及說明。</small></span></button>'+
+    '<button class="mode" data-action="train-keywords"><span class="mode-icon">Aa</span><span><b>關鍵字學習</b><small>逐一學習 for 等單字、基本語法與延伸用法。</small></span></button>'+
     '<button class="mode" data-action="train-setup"><span class="mode-icon">▶</span><span><b>多語言闖關教學</b><small>逐題作答，查看五秒解析並累積分數。</small></span></button>'+
     '</div></section></div>';
   if(training.stage==='original') return '<div class="actions" style="margin:0 0 14px;justify-content:flex-start">'+
     trainingButton('menu','← 返回教學選單')+'</div>'+originalLearn();
   const back='<div class="actions" style="margin:0 0 14px;justify-content:flex-start">'+
     trainingButton('menu','← 返回教學選單')+'</div>';
+  if(training.stage==='keywords') return back+keywordStudy();
   return back+(training.stage==='quiz'?trainingQuiz():training.stage==='results'?trainingResults():trainingSetup());
 };
 function trainingNext() {
@@ -13167,10 +13290,16 @@ root.addEventListener('click',e=>{
   const t=training, a=b.dataset.action.slice(6), v=b.dataset.value;
   if(a==='menu') {t.stage='menu'; t.deadline=0;}
   else if(a==='original') {t.stage='original';}
-  else if(a==='setup') {t.stage='setup'; t.deadline=0;}
+  else if(a==='keywords') {t.stage='keywords'; t.deadline=0;}
+  else if(a==='kw-language' && Object.hasOwn(KEYWORDS,v)) {t.language=v; t.keyword=0;}
+  else if(a==='word' && Number.isInteger(Number(v)) && KEYWORDS[t.language][Number(v)]) t.keyword=Number(v);
+  else if(a==='word-next') t.keyword=(t.keyword+1)%KEYWORDS[t.language].length;
+  else if(a==='kw-practice') beginKeywordPractice();
+  else if(a==='setup') {t.stage='setup'; t.deadline=0; t.keywordPractice=false;}
   else if(a==='language' && Object.hasOwn(TRAINING,v)){t.language=v; t.topic='all';}
   else if(a==='topic') t.topic=v;
   else if(a==='start') {
+    t.keywordPractice=false;
     const pool=TRAINING[t.language].filter(q=>t.topic==='all'||q[0]===Number(t.topic));
     t.deck=trainingShuffle(pool).slice(0,10); t.index=0; t.answers=[]; t.deadline=0; t.stage='quiz';
   } else if(a==='answer' && t.stage==='quiz' && t.answers.length===t.index) {
