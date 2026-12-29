@@ -12533,7 +12533,7 @@ const header = () => '<header class="top"><div class="top-inner"><button class="
 function render() {
   root.innerHTML = header()+'<main>'+(state.error?'<div role="alert" class="notice error">'+esc(state.error)+'</div>':'')+
     (state.page==='home'?home():state.page==='learn'?learn():state.page==='records'?records():state.page==='lobby'?lobby():state.page==='quiz'?quiz():results())+
-    '<div class="footer">Syntax Arena · C 語言練習平台</div></main>';
+    '<div class="footer">Syntax Arena · 多語言語法練習平台</div></main>';
   drawQR();
   updateClock();
 }
@@ -12544,13 +12544,13 @@ function home() {
   const modes = [
     ['solo','&gt;_','單人模式','自行練習，查看每題解析'],
     ['online','⇄','線上對戰','建立房間，邀請朋友加入'],
-    ['learn','{ }','教學模式','探索四種程式語言']
+    ['learn','{ }','教學模式','選擇語言，答題闖關與即時解析']
   ];
   return '<section class="hero"><div class="hero-copy"><span class="eyebrow"><i class="dot"></i> CODE QUIZ ARENA</span><h1>程式語法挑戰</h1><p>辨識 C 語言與其他語言的語法陷阱。<br>單人練習，或與朋友即時對戰。</p></div>'+
     '<div class="code-window" aria-hidden="true"><div class="window-bar"><i></i><i></i><i></i><span>challenge.c</span></div><pre><span class="blue">#include</span> &lt;stdio.h&gt;\n\n<span class="blue">int</span> main(<span class="blue">void</span>) {\n    <span class="orange">printf</span>(<span class="lime">"Hello, world!"</span>);\n    <span class="blue">return</span> 0;\n}</pre></div></section>'+
     '<div class="section-title"><div><h2>選擇模式</h2><p>選擇你的學習方式</p></div><span class="step">01 / MODE</span></div>'+
     '<div class="mode-grid">'+modes.map(([id,icon,title,desc]) => '<button class="mode '+(state.mode===id?'selected':'')+'" data-action="mode" data-value="'+id+'" aria-pressed="'+(state.mode===id)+'"><span class="mode-icon">'+icon+'</span><span><b>'+title+'</b><small>'+desc+'</small></span><i class="radio"></i></button>').join('')+'</div>'+
-    (state.mode==='learn'?'<div class="panel"><h2>語法教學</h2><p class="hint">選擇 C、C++、Python 或 Java，閱讀語法範例。</p>'+button('learn','進入教學','primary')+'</div>':
+    (state.mode==='learn'?'<div class="panel"><h2>語法教學</h2><p class="hint">選擇 C、C++、Python 或 Java，透過闖關練習語法。</p>'+button('learn','進入教學','primary')+'</div>':
     '<section class="panel"><div class="section-title" style="margin:0 0 18px"><div><h2>測驗設定</h2><p>所有題目皆為是非題，答題後提供解析。</p></div><span class="step">02 / SETUP</span></div>'+
     '<div class="settings-grid"><div><span class="field-label">每題時間</span>'+segments('seconds',[5,10,20],' 秒')+'</div><div><span class="field-label">題目數量</span>'+segments('count',[5,10,15,20,25,30],' 題')+'</div></div>'+
     (state.mode==='online'?'<div class="form-row"><label><span class="field-label">玩家名稱</span><input class="field" data-field="name" maxlength="18" value="'+esc(state.name)+'"></label><label><span class="field-label">房間代碼</span><input class="field" data-field="roomInput" maxlength="12" placeholder="輸入 12 位代碼" value="'+esc(state.roomInput)+'"></label></div>'+
@@ -13025,6 +13025,174 @@ function openScanner() {
   dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
   dialog.showModal();
 }
+</script>
+
+<style>
+.training-code{background:#101b2d;color:#e0edfa;padding:18px 20px;border-radius:12px;overflow:auto;font:15px/1.6 Consolas,'Courier New',monospace;white-space:pre}
+.feedback p{margin:6px 0 12px}
+.feedback .primary{margin-top:5px}
+</style>
+
+<script>
+// Interactive learning mode. Each entry contains a lesson index, code,
+// statement, answer and explanation.
+const TRAINING = {
+  C: [
+    [0,'int age = 18;','age 是整數變數，初始值為 18。',true,'int 宣告整數，等號右邊是初始值。'],
+    [0,'float rate = 0.5f;','結尾的 f 表示這個浮點常值為 float 型別。',true,'沒有後綴的浮點常值通常是 double，f 可指定為 float。'],
+    [1,'printf("%d", 42);','%d 可用於輸出 int 值。',true,'%d 對應 int 的十進位輸出，使用前需包含 stdio.h。'],
+    [1,'int n;\nscanf("%d", n);','這行 scanf 正確傳入 n 的位址。',false,'讀入 int 時需要傳入位址，應寫 scanf("%d", &n)，並檢查回傳值。'],
+    [2,'for (int i = 0; i < 3; i++) {\n    printf("%d", i);\n}','迴圈依序輸出 0、1、2。',true,'每次執行後 i 加一，當 i 等於 3 時停止。'],
+    [2,'int x = 0;\nwhile (x > 0) { x--; }','迴圈至少執行一次。',false,'while 先檢查條件，這裡一開始就是假。'],
+    [3,'int add(int a, int b) {\n    return a + b;\n}','此函式回傳兩個整數的和。',true,'函式回傳型別為 int，兩個參數也都是 int。'],
+    [3,'void greet(void) {\n    return 5;\n}','這個函式可以回傳整數 5。',false,'void 函式不能用 return 運算式回傳值，可使用 return; 提前結束。'],
+    [4,'int a[3] = {10, 20, 30};\nint x = a[0];','x 的值為 10。',true,'C 陣列索引從 0 開始。'],
+    [4,'int x = 7;\nint *p = &x;','*p 可用來讀取 x 的值。',true,'& 取得 x 的位址，*p 存取該位址指向的物件。'],
+    [4,'int a[3] = {1, 2, 3};\nint x = a[3];','讀取 a[3] 在此陣列的有效範圍內。',false,'有效索引是 0 到 2，讀取 a[3] 會造成未定義行為。']
+  ],
+  'C++': [
+    [0,'std::cout << "Hi";','std::cout 是標準輸出串流。',true,'使用 std::cout 通常需包含 <iostream>。'],
+    [0,'std::cout >> "Hi";','>> 是此處輸出字串的正確運算子。',false,'串流輸出使用 <<，輸入通常使用 >>。'],
+    [1,'std::string name = "Ada";','std::string 可儲存字串。',true,'標準字串型別定義於 <string>。'],
+    [1,'int score = 3.5;','score 的型別會自動變成 double。',false,'宣告的型別是 int，轉換後此值為 3。'],
+    [2,'for (int i = 0; i < 3; ++i) {\n    // repeat\n}','迴圈本體執行三次。',true,'i 分別為 0、1、2 時執行。'],
+    [2,'int i = 3;\nwhile (i < 3) { ++i; }','迴圈本體會執行一次。',false,'while 先檢查條件，此時 3 < 3 為假。'],
+    [3,'class Player {\npublic:\n    int score;\n};','score 可由類別外透過物件存取。',true,'public 宣告公開成員。'],
+    [3,'class Player {\n    int score;\n};','score 預設為 public。',false,'使用 class 時，成員預設為 private。'],
+    [4,'auto count = 42;','count 的型別會推導為 int。',true,'整數常值 42 的型別為 int，auto 由初始值推導型別。'],
+    [4,'auto rate = 0.5;','rate 的型別會推導為 float。',false,'0.5 是 double 常值，若要 float 可寫 0.5f。']
+  ],
+  Python: [
+    [0,'name = "Ada"\nprint(name)','print 會輸出 Ada。',true,'賦值將字串綁定到 name，print 輸出其內容。'],
+    [0,'score = 10','這行必須先寫 int 才合法。',false,'Python 賦值不需要先宣告型別。'],
+    [1,'if score > 5:\n    print("Pass")','冒號後的縮排表示 if 區塊。',true,'Python 使用冒號與縮排界定區塊。'],
+    [1,'if score > 5 {\n    print("Pass")\n}','這是合法的 Python if 語法。',false,'Python 的 if 標頭以冒號結尾，區塊以縮排表示。'],
+    [2,'for i in range(3):\n    print(i)','i 依序為 0、1、2。',true,'range(3) 從 0 開始，不包含上限 3。'],
+    [2,'for i in range(1, 4):\n    print(i)','迴圈會包含 i 等於 4 的情況。',false,'range 的停止值不包含在內，這裡產生 1、2、3。'],
+    [3,'def add(a, b):\n    return a + b','def 用來定義函式。',true,'括號內列出參數，return 將結果回傳。'],
+    [3,'def greet():\n    print("Hi")','呼叫 greet() 會回傳字串 Hi。',false,'print 輸出 Hi；沒有明確 return 時函式回傳 None。'],
+    [4,'nums = [10, 20, 30]\nfirst = nums[0]','first 的值為 10。',true,'串列索引從 0 開始。'],
+    [4,'nums = [10, 20, 30]\nnums.append(40)','執行後串列有四個元素。',true,'append 將一個項目加到串列尾端。']
+  ],
+  Java: [
+    [0,'public static void main(String[] args) {\n    System.out.println("Hi");\n}','這是常見的 Java 程式入口方法形式。',true,'傳統入口為 public static void main(String[] args)，放在類別內。'],
+    [0,'System.out.println("Hi");','println 輸出後會換行。',true,'System.out 是標準輸出串流，println 會加上換行。'],
+    [1,'int score = 10;','score 是 int 型別。',true,'Java 宣告變數時需指定型別或在適用情況使用 var。'],
+    [1,'String name = "Ada";','String 是 Java 的基本型別。',false,'String 是參考型別，int 和 boolean 等才是基本型別。'],
+    [2,'for (int i = 0; i < 3; i++) {\n    System.out.println(i);\n}','迴圈會輸出 0、1、2。',true,'條件在每次迭代前檢查。'],
+    [2,'int x = 0;\nwhile (x > 0) { x--; }','while 本體會執行一次。',false,'條件一開始為假，因此本體不執行。'],
+    [3,'static int add(int a, int b) {\n    return a + b;\n}','此方法回傳 int。',true,'方法名稱前的 int 指定回傳型別。'],
+    [3,'static void greet() {\n    return 5;\n}','void 方法可以回傳 5。',false,'void 方法不回傳值，可用 return; 結束。'],
+    [4,'int[] nums = {10, 20, 30};\nint first = nums[0];','first 的值是 10。',true,'Java 陣列的第一個索引是 0。'],
+    [4,'int[] nums = {10, 20, 30};','nums.length 的值為 2。',false,'length 是陣列長度，此處有三個元素。']
+  ]
+};
+const training = {stage:'menu', language:'C', topic:'all', deck:[], index:0, answers:[], deadline:0};
+const originalLearn = learn;
+function trainingShuffle(items) {
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function trainingButton(action,label,value='',cls='secondary') {
+  return button('train-'+action,label,cls,'data-value="'+esc(value)+'"');
+}
+function trainingSetup() {
+  const t=training, lessons=LESSONS[t.language];
+  return '<div class="quiz"><div class="page-head"><div><h1>語法闖關教學</h1><p>選擇語言，透過答題、解析與得分練習。</p></div></div>'+
+    '<section class="panel"><h2>選擇語言</h2><div class="seg" style="margin:12px 0 20px">'+
+    Object.keys(TRAINING).map(l=>trainingButton('language',esc(l),l,l===t.language?'primary':'secondary')).join('')+'</div>'+
+    '<h2>練習主題</h2><div class="seg" style="margin:12px 0">'+
+    trainingButton('topic','全部主題','all',t.topic==='all'?'primary':'secondary')+
+    lessons.map((l,i)=>trainingButton('topic',esc(l[0]),String(i),t.topic===String(i)?'primary':'secondary')).join('')+'</div>'+
+    '<p class="hint">每關最多 10 題。作答後立即顯示解析，五秒後自動前進，也可以按跳過。</p>'+
+    '<div class="actions">'+trainingButton('start','開始闖關 →','','primary')+'</div></section></div>';
+}
+function trainingQuiz() {
+  const t=training, q=t.deck[t.index], answered=t.answers.length>t.index;
+  const score=t.answers.filter(a=>a.correct).length*100;
+  const lesson=LESSONS[t.language][q[0]];
+  return '<div class="quiz"><section class="panel"><div class="quiz-meta"><span>'+esc(t.language)+' · 第 '+(t.index+1)+' / '+t.deck.length+' 題</span><span class="pill">'+score+' 分</span></div>'+
+    '<div class="progress"><i style="width:'+((t.index+(answered?1:0))/t.deck.length*100)+'%"></i></div>'+
+    '<span class="pill">'+esc(lesson[0])+'</span><pre class="training-code"><code>'+esc(q[1])+'</code></pre>'+
+    '<h1 class="question">'+esc(q[2])+'</h1>'+
+    (answered?
+      '<div class="feedback" role="status"><b>'+(t.answers[t.index].correct?'答對了！ +100 分':'答錯了')+'</b>'+
+      '<p>正確答案：'+(q[3]?'是':'非')+'</p><b>本題解析</b><p>'+esc(q[4])+'</p>'+
+      '<p class="hint">剩餘 <strong id="training-seconds">5</strong> 秒後進入下一題</p>'+
+      '<div class="progress"><i id="training-bar" style="width:100%"></i></div>'+
+      trainingButton('skip','跳過解析 →','','primary')+'</div>':
+      '<div class="answer-grid">'+trainingButton('answer','✓ 是','true','answer')+trainingButton('answer','✕ 非','false','answer false')+'</div>')+
+    '<div class="actions">'+trainingButton('setup','結束本關')+'</div></section></div>';
+}
+function trainingResults() {
+  const t=training, correct=t.answers.filter(a=>a.correct).length;
+  return '<div class="quiz"><section class="panel"><span class="pill">闖關完成</span><h1>'+esc(t.language)+' 練習結果</h1>'+
+    '<div class="score-big">'+correct*100+' 分</div><p>答對 '+correct+' / '+t.deck.length+' 題</p><h2>複習本關</h2>'+
+    t.deck.map((q,i)=>'<div class="review"><b>'+(i+1)+'. '+(t.answers[i].correct?'答對':'答錯')+'</b>'+
+      '<pre class="training-code"><code>'+esc(q[1])+'</code></pre><div>'+esc(q[2])+'</div>'+
+      '<small>正確答案：'+(q[3]?'是':'非')+' · '+esc(q[4])+'</small></div>').join('')+
+    '<div class="actions">'+trainingButton('setup','選擇主題')+trainingButton('start','再玩一次 →','','primary')+'</div></section></div>';
+}
+learn = function() {
+  if(training.stage==='menu') return '<div class="quiz"><div class="page-head"><div><h1>教學模式</h1><p>選擇你想使用的學習方式。</p></div></div>'+
+    '<section class="panel"><div class="mode-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+
+    '<button class="mode" data-action="train-original"><span class="mode-icon">{ }</span><span><b>原版語法教學</b><small>依語言與主題閱讀語法範例及說明。</small></span></button>'+
+    '<button class="mode" data-action="train-setup"><span class="mode-icon">▶</span><span><b>多語言闖關教學</b><small>逐題作答，查看五秒解析並累積分數。</small></span></button>'+
+    '</div></section></div>';
+  if(training.stage==='original') return '<div class="actions" style="margin:0 0 14px;justify-content:flex-start">'+
+    trainingButton('menu','← 返回教學選單')+'</div>'+originalLearn();
+  const back='<div class="actions" style="margin:0 0 14px;justify-content:flex-start">'+
+    trainingButton('menu','← 返回教學選單')+'</div>';
+  return back+(training.stage==='quiz'?trainingQuiz():training.stage==='results'?trainingResults():trainingSetup());
+};
+function trainingNext() {
+  const t=training;
+  if(t.stage!=='quiz' || t.answers.length!==t.index+1) return;
+  t.deadline=0;
+  if(t.index+1>=t.deck.length) t.stage='results';
+  else t.index++;
+  render();
+}
+root.addEventListener('click',e=>{
+  const nav=e.target.closest('button[data-action]');
+  if(nav && (['home','records','exit'].includes(nav.dataset.action) ||
+      (nav.dataset.action==='learn' && state.page!=='learn') ||
+      (nav.dataset.action==='mode' && nav.dataset.value==='learn'))) {
+    training.stage='menu'; training.deadline=0;
+  }
+  const b=e.target.closest('button[data-action^="train-"]');
+  if(!b || state.page!=='learn') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const t=training, a=b.dataset.action.slice(6), v=b.dataset.value;
+  if(a==='menu') {t.stage='menu'; t.deadline=0;}
+  else if(a==='original') {t.stage='original';}
+  else if(a==='setup') {t.stage='setup'; t.deadline=0;}
+  else if(a==='language' && Object.hasOwn(TRAINING,v)){t.language=v; t.topic='all';}
+  else if(a==='topic') t.topic=v;
+  else if(a==='start') {
+    const pool=TRAINING[t.language].filter(q=>t.topic==='all'||q[0]===Number(t.topic));
+    t.deck=trainingShuffle(pool).slice(0,10); t.index=0; t.answers=[]; t.deadline=0; t.stage='quiz';
+  } else if(a==='answer' && t.stage==='quiz' && t.answers.length===t.index) {
+    t.answers.push({correct:(v==='true')===t.deck[t.index][3]});
+    t.deadline=Date.now()+5000;
+  } else if(a==='skip') {trainingNext(); return;}
+  render();
+},true);
+setInterval(()=>{
+  const t=training;
+  if(state.page!=='learn') {
+    if(t.stage==='quiz'){t.stage='menu'; t.deadline=0;}
+    return;
+  }
+  if(t.stage!=='quiz'||!t.deadline) return;
+  const left=Math.max(0,t.deadline-Date.now());
+  if(!left){trainingNext(); return;}
+  const seconds=document.getElementById('training-seconds'), bar=document.getElementById('training-bar');
+  if(seconds) seconds.textContent=Math.ceil(left/1000);
+  if(bar) bar.style.width=(left/5000*100)+'%';
+},100);
+
 </script>
 
 <script>
